@@ -1,5 +1,7 @@
 import { nip19 } from 'nostr-tools';
 import { useParams } from 'react-router-dom';
+import { ProfilePage } from './ProfilePage';
+import { NotePage } from './NotePage';
 import NotFound from './NotFound';
 
 export function NIP19Page() {
@@ -16,27 +18,32 @@ export function NIP19Page() {
     return <NotFound />;
   }
 
-  const { type } = decoded;
-
-  switch (type) {
+  switch (decoded.type) {
     case 'npub':
+      return <ProfilePage pubkey={decoded.data} />;
+
     case 'nprofile':
-      // AI agent should implement profile view here
-      return <div>Profile placeholder</div>;
+      return <ProfilePage pubkey={decoded.data.pubkey} relays={decoded.data.relays} />;
 
     case 'note':
-      // AI agent should implement note view here
-      return <div>Note placeholder</div>;
+      return <NotePage eventId={decoded.data} kind={1} />;
 
     case 'nevent':
-      // AI agent should implement event view here
-      return <div>Event placeholder</div>;
+      return (
+        <NotePage
+          eventId={decoded.data.id}
+          author={decoded.data.author}
+          kind={decoded.data.kind}
+        />
+      );
 
     case 'naddr':
-      // AI agent should implement addressable event view here
-      return <div>Addressable event placeholder</div>;
+      // Addressable events: render a simple "not yet supported" message.
+      // ChirpNest focuses on short-form notes; you can implement long-form
+      // article rendering here (kind 30023) in the future.
+      return <NotFound />;
 
     default:
       return <NotFound />;
   }
-} 
+}
